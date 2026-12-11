@@ -1,110 +1,115 @@
-# EduPulse Analytics — Backend (Java 17 + Spring Boot 3)
+# EduPulse Backend (Otak & Perhitungan Java)
 
-Backend REST API dan inti logika **Pemrograman Berorientasi Objek (PBO)** untuk **EduPulse Analytics System** (*Student Performance Analytics*), Tugas Besar PBO Semester 5 — S1 Sains Data, Fakultas Informatika, Universitas Telkom Bandung (Kelompok 2).
-
----
-
-## Prasyarat
-
-- **Java Development Kit (JDK) 17 atau 21** (`java -version`).
-- **Tidak perlu install Maven secara manual** — repositori ini sudah menyertakan **Maven Wrapper (`./mvnw` / `mvnw.cmd`)**.
-- *(Opsional)* **Docker** jika ingin menjalankan dalam kontainer.
+Proyek ini adalah **Backend** untuk aplikasi **EduPulse Analytics** (Tugas Besar PBO Kelompok 2, S1 Sains Data, Universitas Telkom Bandung).
 
 ---
 
-## Cara Menjalankan (Lokal)
+## 1. Penjelasan Sederhana (Untuk Orang Awam)
 
-### macOS / Linux
-```bash
-./mvnw spring-boot:run
-```
+Bayangkan aplikasi kita seperti sebuah **restoran**:
+- **Frontend (`edupulse-frontend`)** adalah **Ruang Makan & Buku Menu** — yang dilihat dan diklik oleh pengguna di browser.
+- **Backend (`edupulse-backend`, proyek ini)** adalah **Dapur** — tempat semua data mahasiswa disimpan dan semua hitungan dilakukan (menghitung IPK, persentase hadir, mengelompokkan performa, dan mendeteksi risiko).
+- **REST API** adalah **Pelayan** — yang mengantar permintaan dari browser ke dapur Java, lalu membawa hasil hitungannya kembali ke layar.
 
-### Windows (PowerShell / CMD)
-```bat
-mvnw.cmd spring-boot:run
-```
+Jadi, proyek ini **tidak punya tampilan halaman web sendiri**. Tugasnya adalah menghitung dengan benar menggunakan **Java OOP**, lalu mengirim hasilnya ke Frontend.
 
-Server akan berjalan di: **`http://localhost:8080`**  
-Base path REST API: **`http://localhost:8080/api/v1`**
+---
 
-### Menjalankan Unit Test
+## 2. Cara Menjalankan (Cukup 2 Langkah)
+
+Pastikan di laptop sudah terpasang **Java 17 atau Java 21** (cek dengan mengetik `java -version` di Terminal). Kamu **tidak perlu install Maven** karena sudah disediakan langsung di folder ini.
+
+1. Buka Terminal / Command Prompt di dalam folder `edupulse-backend`.
+2. Jalankan perintah berikut:
+   - **Di Mac / Linux**:
+     ```bash
+     ./mvnw spring-boot:run
+     ```
+   - **Di Windows**:
+     ```bat
+     mvnw.cmd spring-boot:run
+     ```
+3. Tunggu sampai muncul tulisan `Started EduPulseApplication` dan `Tomcat started on port 8080`. Biarkan terminal ini tetap menyala selama kamu membuka website Frontend.
+
+### Cara Mengecek Apakah Kode Aman (Tes Otomatis)
 ```bash
 ./mvnw test
 ```
+Jika muncul tulisan **`BUILD SUCCESS`**, berarti seluruh rumus OOP dan layanan berjalan normal.
 
-### Menjalankan dengan Docker
+### Cara Menjalankan via Docker (Opsional)
 ```bash
 docker build -t edupulse-backend .
-docker run -p 8080:8080 -e EDUPULSE_CORS_ALLOWED_ORIGINS=http://localhost:3000 edupulse-backend
+docker run -p 8080:8080 edupulse-backend
 ```
 
 ---
 
-## Struktur Modul (Arsitektur Modular)
+## 3. Peta Folder & Penjelasan Setiap File
 
-```text
-src/main/java/com/edupulse/
-├── EduPulseApplication.java          # Entry point Spring Boot
-├── domain/                           # PURE OOP (tanpa dependensi Spring)
-│   ├── model/                        # Mahasiswa, MahasiswaReguler, MahasiswaBeasiswa, MataKuliah, Presensi, RekapNilaiSemester
-│   ├── nilai/                        # KomponenNilai (abstract), NilaiTugas, NilaiUjian, NilaiPraktikum
-│   ├── analisis/                     # AnalisisAkademik (abstract), AnalisisNilaiAkademik, AnalisisKehadiran
-│   ├── evaluasi/                     # Evaluatable (interface), EarlyWarningEvaluator
-│   ├── pelaporan/                    # Reportable (interface), VisualisasiData
-│   ├── util/                         # AkademikHelper (konstanta & helper static)
-│   └── system/                       # StudentPerformanceSystem (manajemen Collection Framework)
-└── api/                              # REST API Adapter (Spring Boot Web)
-    ├── config/CorsConfig.java        # Konfigurasi CORS untuk Frontend Next.js
-    ├── controller/                   # DashboardController, MahasiswaController, MataKuliahController, ReportController
-    ├── dto/ApiDtos.java              # Java Records untuk request/response JSON
-    ├── exception/                    # GlobalExceptionHandler (RFC 9457 ProblemDetail)
-    └── service/EduPulseService.java  # Orkestrasi Core OOP + data awal (seed)
-```
+Semua kode Java ada di dalam folder `src/main/java/com/edupulse/`. Hanya terbagi menjadi **2 bagian besar**:
+
+### Bagian A: `domain/` — Logika Inti PBO (Sesuai 100% Class Diagram)
+Bagian ini adalah kode Java murni yang dinilai untuk mata kuliah PBO:
+
+| Folder | Nama File | Fungsi (Bahasa Sederhana) | PIC Kelompok 2 |
+| :--- | :--- | :--- | :--- |
+| `domain/model/` | `Mahasiswa.java` | Data utama mahasiswa (NIM, nama, semester, presensi, nilai) dan rumus hitung IPK | Muhammad Ammar Ridho |
+| `domain/model/` | `MahasiswaReguler.java` | Turunan mahasiswa jalur reguler (SNBT, SNBP, Mandiri) | Muhammad Ammar Ridho |
+| `domain/model/` | `MahasiswaBeasiswa.java` | Turunan mahasiswa penerima beasiswa + pengecekan syarat IPK minimal | Muhammad Ammar Ridho |
+| `domain/model/` | `MataKuliah.java` | Data mata kuliah (kode, nama, jumlah SKS, nama dosen) | Muhammad Ammar Ridho |
+| `domain/model/` | `Presensi.java` | Catatan hadir, izin, sakit, alpa + cek syarat minimal hadir 75 persen | Khilfa Fasya Najla |
+| `domain/model/` | `RekapNilaiSemester.java` | Menggabungkan seluruh komponen nilai dalam 1 mata kuliah menjadi nilai huruf (A sampai E) | Khilfa Fasya Najla |
+| `domain/nilai/` | `KomponenNilai.java` | Cetakan dasar (abstract) untuk semua jenis penilaian | Khilfa Fasya Najla |
+| `domain/nilai/` | `NilaiTugas.java` | Menghitung bobot nilai tugas beserta persentase tugas selesai | Khilfa Fasya Najla |
+| `domain/nilai/` | `NilaiUjian.java` | Menghitung bobot nilai UTS / UAS beserta status remidial | Khilfa Fasya Najla |
+| `domain/nilai/` | `NilaiPraktikum.java` | Menghitung nilai praktikum gabungan laporan (60%) dan responsi (40%) | Khilfa Fasya Najla |
+| `domain/analisis/` | `AnalisisAkademik.java` | Cetakan dasar (abstract) untuk semua fitur analisis | Muhammad Al Abrar |
+| `domain/analisis/` | `AnalisisNilaiAkademik.java` | Menganalisis rata-rata nilai dan mencari mata kuliah dengan nilai rendah | Muhammad Al Abrar |
+| `domain/analisis/` | `AnalisisKehadiran.java` | Menganalisis tingkat kehadiran dan risiko absensi mahasiswa | Muhammad Al Abrar |
+| `domain/evaluasi/` | `Evaluatable.java` | Kontrak (interface) untuk kelas pengecek kelulusan dan risiko | Ruth Irene Caristha |
+| `domain/evaluasi/` | `EarlyWarningEvaluator.java` | Mesin deteksi dini: memisahkan peringatan Urgen (presensi/IPK/beasiswa) dan Perhatian (tugas/UTS) | Ruth Irene Caristha |
+| `domain/pelaporan/` | `Reportable.java` | Kontrak (interface) untuk kelas pembuat laporan | Muhammad Dzaki |
+| `domain/pelaporan/` | `VisualisasiData.java` | Mengelompokkan performa (Unggul/Stabil/Rentan), distribusi huruf, dan ekspor laporan TXT/CSV | Muhammad Dzaki |
+| `domain/util/` | `AkademikHelper.java` | Kumpulan rumus bantu statis (rata-rata, konversi angka ke huruf A/AB/B/BC/C/D/E) | Bersama |
+| `domain/system/` | `StudentPerformanceSystem.java` | Pusat penyimpanan daftar mahasiswa (`List`) dan katalog mata kuliah (`Map`) | Bersama |
+
+### Bagian B: `api/` — Jembatan ke Website Frontend
+Bagian ini hanya bertugas menerima klik dari browser dan mengirim jawaban data JSON:
+
+- `api/controller/` — Pintu masuk permintaan dari website (`DashboardController`, `MahasiswaController`, `MataKuliahController`, `ReportController`).
+- `api/service/EduPulseService.java` — Penghubung yang memanggil kelas-kelas di `domain/` sekaligus mengisi 6 data mahasiswa contoh saat server baru menyala.
+- `api/dto/ApiDtos.java` — Format paket data JSON yang dikirim ke Frontend.
+- `api/config/CorsConfig.java` — Izin agar browser di `http://localhost:3000` boleh mengambil data dari `http://localhost:8080`.
+- `api/exception/` — Penangan pesan error yang rapi jika input pengguna tidak valid atau NIM tidak ditemukan.
 
 ---
 
-## Pemetaan 7 Konsep Wajib OOP
+## 4. Alur Kerja Saat Aplikasi Dipakai
 
-| No | Konsep OOP | Implementasi di `com.edupulse.domain` |
-|---|---|---|
-| 1 | **Class & Object** | `Mahasiswa`, `MataKuliah`, `Presensi`, `RekapNilaiSemester`, `KomponenNilai`, `VisualisasiData`, `StudentPerformanceSystem` |
-| 2 | **Encapsulation** | Seluruh atribut `private`/`protected` dengan validasi ketat di constructor/setter (rentang nilai `0–100`, bobot `0–100%`, SKS `1–6`, presensi valid) |
-| 3 | **Class Relation** | *Composition* (`Mahasiswa` memiliki `Presensi` & `RekapNilaiSemester`), *Aggregation* (`StudentPerformanceSystem` mengelompokkan `MataKuliah` & `Mahasiswa`), *Dependency* (`VisualisasiData` memproses `List<Mahasiswa>`) |
+1. Pengguna membuka `http://localhost:3000` di browser.
+2. Frontend mengirim permintaan ke `http://localhost:8080/api/v1/dashboard`.
+3. `DashboardController` menerima permintaan lalu meneruskannya ke `EduPulseService`.
+4. `EduPulseService` memanggil `StudentPerformanceSystem`, `VisualisasiData`, dan `EarlyWarningEvaluator` di folder `domain/`.
+5. Hasil perhitungan (IPK, presensi, klaster, peringatan dini) dikemas menjadi JSON dan dikirim balik ke Frontend untuk ditampilkan dalam grafik dan tabel.
+
+---
+
+## 5. Ringkasan 7 Konsep Wajib PBO (Bekal Presentasi)
+
+| No | Konsep PBO | Lokasi di Kode |
+| :--- | :--- | :--- |
+| 1 | **Class dan Object** | Semua 19 file di folder `domain/` |
+| 2 | **Encapsulation** | Semua atribut memakai `private`/`protected` dan divalidasi (contoh: nilai harus `0` sampai `100`) |
+| 3 | **Class Relation** | Composition (`Mahasiswa` memiliki `Presensi` & `RekapNilaiSemester`), Aggregation (`StudentPerformanceSystem` menampung `Mahasiswa` & `MataKuliah`), Dependency (`VisualisasiData` memakai `AkademikHelper`) |
 | 4 | **Inheritance** | `Mahasiswa` → `MahasiswaReguler`, `MahasiswaBeasiswa`; `KomponenNilai` → `NilaiTugas`, `NilaiUjian`, `NilaiPraktikum` |
-| 5 | **Abstract Class & Interface** | `abstract class AnalisisAkademik`, `abstract class KomponenNilai`, `interface Evaluatable`, `interface Reportable` |
-| 6 | **Static Keyword** | `AkademikHelper.BATAS_MIN_KEHADIRAN`, `AkademikHelper.konversiNilaiKeHuruf()`, `AkademikHelper.hitungRataRata()`, counter `Mahasiswa.getTotalMahasiswa()` |
-| 7 | **Collection Framework** | `List<Mahasiswa>`, `Map<String, MataKuliah>`, `Map<String, RekapNilaiSemester>`, `Set<String>` (kategori risiko & peringatan unik) |
+| 5 | **Abstract Class dan Interface** | Abstract: `KomponenNilai`, `AnalisisAkademik`. Interface: `Evaluatable`, `Reportable`, `Comparable<Mahasiswa>` |
+| 6 | **Static Keyword** | Konstanta & rumus di `AkademikHelper`, penghitung `totalMahasiswaTerdaftar` di `Mahasiswa` |
+| 7 | **Collection Framework** | `List<Mahasiswa>`, `Map<String, MataKuliah>`, `Map<String, RekapNilaiSemester>`, `Set<String>` di `EarlyWarningEvaluator` |
 
 ---
 
-## Daftar Endpoint REST API (`/api/v1`)
-
-| Method | Endpoint | Deskripsi |
-|---|---|---|
-| `GET` | `/api/v1/dashboard` | Ringkasan KPI, distribusi klaster, tren IPK, distribusi huruf, dan daftar peringatan dini |
-| `GET` | `/api/v1/mahasiswa?sortBy=ipk&risk=ALL` | Daftar mahasiswa (mendukung sorting `ipk`/`nim` dan filter risiko `LOW`/`MEDIUM`/`HIGH`/`CRITICAL`) |
-| `GET` | `/api/v1/mahasiswa/{nim}` | Detail profil mahasiswa, presensi, komponen nilai, analisis akademik, dan evaluasi risiko |
-| `POST` | `/api/v1/mahasiswa` | Registrasi mahasiswa baru (`REGULER` atau `BEASISWA`) |
-| `PUT` | `/api/v1/mahasiswa/{nim}/presensi` | Perbarui data kehadiran (hadir, izin, sakit, alpa) |
-| `POST` | `/api/v1/mahasiswa/{nim}/nilai` | Tambah komponen nilai polimorfis (`TUGAS`, `UJIAN`, `PRAKTIKUM`) |
-| `GET` | `/api/v1/matakuliah` | Daftar mata kuliah beserta rata-rata nilai dan distribusi huruf |
-| `POST` | `/api/v1/matakuliah` | Tambah mata kuliah baru ke katalog |
-| `GET` | `/api/v1/reports/preview?format=txt\|csv` | Pratinjau laporan akademik |
-| `GET` | `/api/v1/reports/export?format=txt\|csv` | Unduh file laporan `.txt` atau `.csv` |
-
----
-
-## Konfigurasi Environment
-
-Atur melalui `src/main/resources/application.properties` atau environment variable:
-- `SERVER_PORT` (default: `8080`)
-- `EDUPULSE_CORS_ALLOWED_ORIGINS` (default: `http://localhost:3000,http://127.0.0.1:3000`)
-
----
-
-## Tim Pengembang (Kelompok 2)
-1. **Muhammad Ammar Ridho** (`103052400009`) — Manajemen Entitas Mahasiswa & Akademik
-2. **Khilfa Fasya Najla** (`103052400012`) — Kalkulasi Komponen Nilai & Evaluasi IPK/Presensi
-3. **Muhammad Al Abrar** (`103052400001`) — Engine Analisis Akademik & Abstract Processing
-4. **Ruth Irene Caristha Sihombing** (`103052400045`) — Prediksi Risiko Akademik & Rule-Based Evaluator
-5. **Muhammad Dzaki** (`103052430017`) — Visualisasi Data, Pelaporan, & Interface Exporter
+## 6. Library yang Digunakan
+Sengaja dibuat sangat ringan — hanya **2 library utama** di `pom.xml`:
+1. `spring-boot-starter-web` (untuk menjalankan server API lokal di port 8080)
+2. `spring-boot-starter-validation` (untuk mengecek kelengkapan data input dari formulir)
