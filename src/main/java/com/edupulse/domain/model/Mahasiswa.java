@@ -128,12 +128,12 @@ public class Mahasiswa implements Comparable<Mahasiswa> {
     public String getStatusAkademik() {
         double ipk = hitungIPK();
         if (!presensiAkademik.isMemenuhiSyaratUjian() || ipk < AkademikHelper.BATAS_IPK_KRITIS) {
-            return "Peringatan Akademik (Evaluasi)";
+            return "Peringatan Akademik";
         }
         if (ipk >= 3.50) {
-            return "Aktif — Berprestasi (Cum Laude Track)";
+            return "Aktif Berprestasi";
         }
-        return "Aktif — Baik";
+        return "Aktif Baik";
     }
 
     public String getKlasterPerforma() {

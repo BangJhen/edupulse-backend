@@ -48,19 +48,19 @@ public class EarlyWarningEvaluator implements Evaluatable {
         if (presensi < BATAS_PRESENSI_MIN) {
             skorRisiko += 3;
             daftarPeringatan.add(
-                    "Presensi Kritis (" + AkademikHelper.formatDuaDesimal(presensi)
-                            + "% < 75%): Berisiko diskualifikasi UAS dan nilai E otomatis."
+                    "Presensi kritis sebesar " + AkademikHelper.formatDuaDesimal(presensi)
+                            + " persen di bawah batas minimal 75 persen"
             );
             daftarRekomendasi.add(
-                    "Segera ajukan klarifikasi ketidakhadiran ke dosen pengampu dan jadwalkan bimbingan dengan dosen wali."
+                    "Ajukan klarifikasi ketidakhadiran ke dosen pengampu dan jadwalkan bimbingan dengan dosen wali"
             );
         } else if (presensi < 82.0) {
             skorRisiko += 1;
             daftarPeringatan.add(
-                    "Presensi Mendekati Ambang Batas (" + AkademikHelper.formatDuaDesimal(presensi)
-                            + "%): Tidak boleh menambah absensi alpa."
+                    "Presensi mendekati batas minimal sebesar " + AkademikHelper.formatDuaDesimal(presensi)
+                            + " persen"
             );
-            daftarRekomendasi.add("Jaga kehadiran penuh pada seluruh sisa pertemuan semester.");
+            daftarRekomendasi.add("Jaga kehadiran penuh pada seluruh sisa pertemuan semester");
         }
 
         // Aturan 2: IPK Kritis (< 2.00) atau Waspada (< 2.75)
@@ -68,19 +68,19 @@ public class EarlyWarningEvaluator implements Evaluatable {
             if (ipk < BATAS_IPK_KRITIS) {
                 skorRisiko += 3;
                 daftarPeringatan.add(
-                        "Proyeksi IPK Kritis (" + AkademikHelper.formatDuaDesimal(ipk)
-                                + " < 2.00): Terancam sanksi evaluasi akademik."
+                        "Proyeksi IPK kritis sebesar " + AkademikHelper.formatDuaDesimal(ipk)
+                                + " di bawah batas minimal 2"
                 );
                 daftarRekomendasi.add(
-                        "Wajib mengikuti sesi konseling akademik dan menyusun rencana perbaikan nilai UAS."
+                        "Ikuti sesi konseling akademik dan susun rencana perbaikan nilai UAS"
                 );
             } else if (ipk < BATAS_IPK_WASPADA) {
                 skorRisiko += 1;
                 daftarPeringatan.add(
-                        "Proyeksi IPK di bawah 2.75 (" + AkademikHelper.formatDuaDesimal(ipk)
-                                + "): Performa perlu penguatan."
+                        "Proyeksi IPK sebesar " + AkademikHelper.formatDuaDesimal(ipk)
+                                + " perlu penguatan nilai"
                 );
-                daftarRekomendasi.add("Fokus meningkatkan capaian pada mata kuliah berbobot SKS besar.");
+                daftarRekomendasi.add("Fokus meningkatkan capaian pada mata kuliah berbobot SKS besar");
             }
         }
 
@@ -91,12 +91,12 @@ public class EarlyWarningEvaluator implements Evaluatable {
                 if (komponen instanceof NilaiTugas tugas && tugas.getPersentasePenyelesaian() < BATAS_TUGAS_MIN) {
                     skorRisiko += 2;
                     daftarPeringatan.add(
-                            "Tugas Terbengkalai pada " + kode + " ("
+                            "Penyelesaian tugas pada " + kode + " baru mencapai "
                                     + AkademikHelper.formatDuaDesimal(tugas.getPersentasePenyelesaian())
-                                    + "% < 60%)."
+                                    + " persen"
                     );
                     daftarRekomendasi.add(
-                            "Lengkapi sisa tugas yang tertunda pada mata kuliah " + kode + " untuk menyelamatkan nilai harian."
+                            "Lengkapi sisa tugas yang tertunda pada mata kuliah " + kode
                     );
                 }
                 if (komponen instanceof NilaiUjian ujian
@@ -104,12 +104,12 @@ public class EarlyWarningEvaluator implements Evaluatable {
                         && ujian.getNilaiMentah() < BATAS_UTS_MIN) {
                     skorRisiko += 2;
                     daftarPeringatan.add(
-                            "Nilai UTS Rendah pada " + kode + " ("
+                            "Nilai UTS rendah pada " + kode + " sebesar "
                                     + AkademikHelper.formatDuaDesimal(ujian.getNilaiMentah())
-                                    + " < 50): Perlu target nilai UAS minimal 75."
+                                    + " sehingga perlu target UAS minimal 75"
                     );
                     daftarRekomendasi.add(
-                            "Ikuti asistensi/tutorial tambahan menjelang UAS untuk mata kuliah " + kode + "."
+                            "Ikuti asistensi tambahan menjelang UAS untuk mata kuliah " + kode
                     );
                 }
             }
@@ -121,17 +121,17 @@ public class EarlyWarningEvaluator implements Evaluatable {
                 && !beasiswa.isBeasiswaAman()) {
             skorRisiko += 2;
             daftarPeringatan.add(
-                    "Risiko Evaluasi Beasiswa (" + beasiswa.getJenisBeasiswa() + "): IPK "
-                            + AkademikHelper.formatDuaDesimal(ipk) + " di bawah syarat kontrak "
-                            + AkademikHelper.formatDuaDesimal(beasiswa.getIpkMinimumSyarat()) + "."
+                    "Evaluasi " + beasiswa.getJenisBeasiswa() + " karena IPK "
+                            + AkademikHelper.formatDuaDesimal(ipk) + " di bawah syarat "
+                            + AkademikHelper.formatDuaDesimal(beasiswa.getIpkMinimumSyarat())
             );
             daftarRekomendasi.add(
-                    "Koordinasi dengan pembimbing akademik agar target IPK beasiswa tercapai sebelum akhir semester."
+                    "Koordinasi dengan pembimbing akademik agar target IPK beasiswa tercapai sebelum akhir semester"
             );
         }
 
         if (daftarRekomendasi.isEmpty()) {
-            daftarRekomendasi.add("Pertahankan konsistensi presensi dan kualitas pengerjaan tugas hingga UAS.");
+            daftarRekomendasi.add("Pertahankan konsistensi presensi dan kualitas pengerjaan tugas hingga UAS");
         }
     }
 

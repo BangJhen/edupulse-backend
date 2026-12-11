@@ -24,12 +24,12 @@ public class MahasiswaReguler extends Mahasiswa {
 
     public String evaluasiStatusRegistrasi() {
         return isStatusAktif()
-                ? "Terdaftar Aktif (Jalur " + jalurMasuk + ")"
-                : "Non-Aktif / Cuti Akademik";
+                ? "Jalur " + jalurMasuk
+                : "Cuti Akademik";
     }
 
     @Override
     public String getStatusAkademik() {
-        return super.getStatusAkademik() + " · " + evaluasiStatusRegistrasi();
+        return super.getStatusAkademik() + " " + evaluasiStatusRegistrasi();
     }
 }

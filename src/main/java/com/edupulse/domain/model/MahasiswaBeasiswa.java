@@ -48,7 +48,7 @@ public class MahasiswaBeasiswa extends Mahasiswa {
     public String getStatusAkademik() {
         String statusKontrak = isBeasiswaAman()
                 ? "Kontrak Beasiswa Aman"
-                : "Peringatan Evaluasi Beasiswa (IPK < " + String.format("%.2f", ipkMinimumSyarat) + ")";
-        return super.getStatusAkademik() + " · " + statusKontrak;
+                : "Perlu Evaluasi Beasiswa";
+        return super.getStatusAkademik() + " " + statusKontrak;
     }
 }
