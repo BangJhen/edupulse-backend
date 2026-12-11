@@ -74,14 +74,12 @@ Bagian ini adalah kode Java murni yang dinilai untuk mata kuliah PBO:
 | `domain/util/` | `AkademikHelper.java` | Kumpulan rumus bantu statis (rata-rata, konversi angka ke huruf A/AB/B/BC/C/D/E) | Bersama |
 | `domain/system/` | `StudentPerformanceSystem.java` | Pusat penyimpanan daftar mahasiswa (`List`) dan katalog mata kuliah (`Map`) | Bersama |
 
-### Bagian B: `api/` — Jembatan ke Website Frontend
+### Bagian B: `api/` — Jembatan ke Website Frontend (Hanya 3 File)
 Bagian ini hanya bertugas menerima klik dari browser dan mengirim jawaban data JSON:
 
-- `api/controller/` — Pintu masuk permintaan dari website (`DashboardController`, `MahasiswaController`, `MataKuliahController`, `ReportController`).
-- `api/service/EduPulseService.java` — Penghubung yang memanggil kelas-kelas di `domain/` sekaligus mengisi 6 data mahasiswa contoh saat server baru menyala.
-- `api/dto/ApiDtos.java` — Format paket data JSON yang dikirim ke Frontend.
-- `api/config/CorsConfig.java` — Izin agar browser di `http://localhost:3000` boleh mengambil data dari `http://localhost:8080`.
-- `api/exception/` — Penangan pesan error yang rapi jika input pengguna tidak valid atau NIM tidak ditemukan.
+- `api/EduPulseController.java` — Satu pintu masuk seluruh endpoint `/api/v1` (dasbor, mahasiswa, mata kuliah, laporan), izin CORS untuk `http://localhost:3000`, dan penanganan pesan error.
+- `api/EduPulseService.java` — Penghubung yang memanggil kelas-kelas di `domain/` sekaligus mengisi 6 data mahasiswa contoh saat server baru menyala.
+- `api/ApiDtos.java` — Format paket data JSON yang dikirim ke Frontend.
 
 ---
 

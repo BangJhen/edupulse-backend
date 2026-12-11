@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.edupulse.api.dto.ApiDtos.DashboardSummaryResponse;
-import com.edupulse.api.dto.ApiDtos.ReportPreviewResponse;
-import com.edupulse.api.dto.ApiDtos.StudentDetailResponse;
-import com.edupulse.api.service.EduPulseService;
+import com.edupulse.api.ApiDtos.DashboardSummaryResponse;
+import com.edupulse.api.ApiDtos.ReportPreviewResponse;
+import com.edupulse.api.ApiDtos.StudentDetailResponse;
+import com.edupulse.api.EduPulseService;
 import com.edupulse.domain.evaluasi.EarlyWarningEvaluator;
 import com.edupulse.domain.model.MahasiswaBeasiswa;
 import com.edupulse.domain.model.MahasiswaReguler;
